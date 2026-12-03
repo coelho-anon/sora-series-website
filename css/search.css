@@ -58,3 +58,38 @@
     from {bottom: 30px; opacity: 1;}
     to {bottom: 0; opacity: 0;}
 }
+
+
+/* Search suggestions aligned with the refreshed navigation */
+#caixa_search {
+  position: absolute;
+  z-index: 10000;
+  top: 100%;
+  right: clamp(14px, 4vw, 58px);
+  width: min(420px, calc(100vw - 28px));
+  max-height: 320px;
+  height: auto;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid rgba(148,163,184,.2);
+  border-radius: 14px;
+  background: #111a2b;
+  box-shadow: 0 16px 36px rgba(0,0,0,.38);
+  box-sizing: border-box;
+}
+.elementosDoSearch {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e8eef7;
+  font: inherit;
+  font-size: .9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.elementosDoSearch:hover { background: #182f43; color: #62d6c8; }
