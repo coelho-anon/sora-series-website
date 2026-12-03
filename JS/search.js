@@ -1,136 +1,77 @@
 /*
-    1- create the search elements (h1)
-    2- filter search reults
-    3- show cards results
-    4- show/hide 'not founded' message
+  Search suggestions and catalog search.
 */
-
-//create a search background inside to ul (menu)
 var boxSearch = document.createElement('div');
-    boxSearch.id = 'caixa_search'
-    boxSearch.style.marginLeft = entrada.offsetLeft + 'px'
-    document.getElementById('ul-list').appendChild(boxSearch);
+boxSearch.id = 'caixa_search';
+document.getElementById('ul-list').appendChild(boxSearch);
 
-    //responsivity to boxsearch.
-    window.onresize = () => {
-        boxSearch.style.marginLeft = entrada.offsetLeft + 'px'
-    }
-
-//save movie names
-var moviesNomeArray = []
-
-//got de id of search elements
-var idSearchElementos = []
+var moviesNomeArray = movies.map(function (movie) { return movie.name; });
+var idSearchElementos = [];
 
 for (var i = 0; i < movies.length; i++) {
-    moviesNomeArray[i] = movies[i].name;
-
-    //create h1 elements (h1) that will be displayed while user write.
-    var namesSearch = document.createElement('h1');
-    namesSearch.innerHTML = moviesNomeArray[i];
-    boxSearch.appendChild(namesSearch);
-
-    //put and add to array a id from namesSearch.
-    namesSearch.id = 'elementosDoSearch' + i;
-    namesSearch.className = "elementosDoSearch";
-    namesSearch.style.overflow = 'auto'
-    idSearchElementos[i] = document.getElementById('elementosDoSearch' + i);
-
-    //when user click in search result, the input get the name movie clicked. ()
-    namesSearch.addEventListener('click', (param) => {
-        
-        //entrada variable is a input text where user write movie name for search.
-        var entrada = document.getElementById("entrada");
-        entrada.value = param.toElement.innerHTML;
-        boxSearch.style.display = "none";
-
-    })
+  (function (index) {
+    var suggestion = document.createElement('button');
+    suggestion.type = 'button';
+    suggestion.textContent = movies[index].name;
+    suggestion.id = 'elementosDoSearch' + index;
+    suggestion.className = 'elementosDoSearch';
+    suggestion.addEventListener('click', function () {
+      document.getElementById('entrada').value = movies[index].name;
+      boxSearch.style.display = 'none';
+      aparecer();
+    });
+    boxSearch.appendChild(suggestion);
+    idSearchElementos[index] = suggestion;
+  })(i);
 }
 
+var searchInput = document.getElementById('entrada');
+searchInput.addEventListener('input', function () {
+  var term = searchInput.value.trim().toUpperCase();
+  var matches = 0;
+  for (var i = 0; i < moviesNomeArray.length; i++) {
+    var found = term && moviesNomeArray[i].toUpperCase().indexOf(term) !== -1;
+    idSearchElementos[i].style.display = found ? 'block' : 'none';
+    if (found) matches++;
+  }
+  boxSearch.style.display = matches ? 'block' : 'none';
+});
 
+searchInput.addEventListener('keydown', function (event) {
+  if (event.key === 'Enter') {
+    boxSearch.style.display = 'none';
+    aparecer();
+  }
+});
 
+document.getElementById('procurar').addEventListener('click', aparecer);
 
-entrada.onkeyup = (param) => {
-    
-    //when user press enter button, call the function for filter results.
-    if(param.key == 'Enter'){
-        aparecer()
-    }
+function aparecer() {
+  var term = searchInput.value.trim().toUpperCase();
+  var cards = document.querySelectorAll('#cards-results .galeria-cards');
+  var heading = document.getElementById('results-of-search');
+  var found = 0;
 
-    else{
-        var entrada = document.getElementById("entrada").value.toUpperCase();
-        for (var i = 0; i < moviesNomeArray.length; i++){
-            
-            //when input search is null
-            if(document.getElementById("entrada").value.toUpperCase() == ''){
-                boxSearch.style.display = "none";
-            }
+  for (var i = 0; i < movies.length; i++) {
+    var matches = movies[i].name.toUpperCase().indexOf(term) !== -1;
+    cards[i].style.display = matches ? 'block' : 'none';
+    if (matches) found++;
+  }
 
-            else{
-
-                //filter the user letters with all movies names.
-                //indexOf return -1 when your search not return anything so...
-                //if > -1, mean to exist something, so we show that result.
-                if(moviesNomeArray[i].toUpperCase().indexOf(entrada) > -1){
-                    idSearchElementos[i].style.display = "";
-                    $(boxSearch).show(500)
-                }
-
-                //if not correspond to user typ, hide a element (h1) with that name.
-                else{
-                    idSearchElementos[i].style.display = "none";
-                }
-            }
-            
-        }
-
-    }
+  if (found) {
+    heading.textContent = found + ' SEARCH RESULTS';
+    heading.style.display = 'block';
+    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    heading.style.display = 'none';
+    var message = document.getElementById('snackbar');
+    message.className = 'show';
+    setTimeout(function () { message.className = message.className.replace('show', ''); }, 2600);
+  }
 }
 
-
-document.getElementById("procurar").addEventListener('click', aparecer);
-function aparecer(){
-
-    var input = document.getElementById("entrada").value.toUpperCase();
-    var moviesNotFound = true;
-
-    //hide all previeus search results.
-    for (var i = 0; i < moviesNomeArray.length; i++){
-        document.getElementsByClassName('galeria-cards')[i].style.display = 'none';
-    }
-
-    //show the cards to correspond to user search, or show the not founded message.
-    for (var i = 0; i < moviesNomeArray.length; i++){
-        if(moviesNomeArray[i].toUpperCase().indexOf(input) != -1){
-            
-            //when find something, the 'not founded' message isn't displayed
-            moviesNotFound = false
-
-            show(); 
-            document.getElementsByClassName('galeria-cards')[i].style.display = '';
-        }
-    }
-    
-    // if not founded is true, the 'not founded' message is displayed
-    if(moviesNotFound){
-
-        var x = document.getElementById("snackbar");
-        x.className = "show";
-        setTimeout(function(){
-            x.className = x.className.replace("show", "");
-        }, 3000);
-
-        document.getElementById('results-of-search').style.display = 'none'
-    }
-}
-
-//se a pessoa clicar em algum lugar a caixa do search some.
-document.addEventListener('click', function(){
-    boxSearch.style.display = "none";
-})
-
-function show(){
-
-  $('#results-of-search').show(400);
-
-};
+document.addEventListener('click', function (event) {
+  if (!boxSearch.contains(event.target) && event.target !== searchInput) {
+    boxSearch.style.display = 'none';
+  }
+});
