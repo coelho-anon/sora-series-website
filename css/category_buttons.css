@@ -29,3 +29,22 @@
     cursor: pointer;
     transition: .3s;
 }
+
+
+/* Refined category chips */
+.categorias, .actived_categorias {
+  background: #18243a;
+  color: #a8b5c8;
+  border: 1px solid rgba(148,163,184,.18);
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 650;
+  margin: 4px;
+  padding: 8px 13px;
+  transition: .2s ease;
+}
+.categorias:hover, .actived_categorias:hover {
+  background: #62d6c8;
+  color: #07131b;
+  border-color: #62d6c8;
+}
